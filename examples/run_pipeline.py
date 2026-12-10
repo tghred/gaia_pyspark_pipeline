@@ -25,7 +25,7 @@ DEC_TARGET = 19.67
 RADIUS_TARGET = 2.5     
 
 INPUT_PARQUET = "data/Praesepe_chunks.parquet"
-PERFORMANCE_PLOT = "pyspark_performance_Praesepe.png"
+PERFORMANCE_PLOT = "pyspark_performance.png"
 CLUSTER_PLOT = "Praesepe_clusters.png"
 
 

@@ -8,6 +8,12 @@ import seaborn as sns
 from sklearn.cluster import DBSCAN
 from sklearn.preprocessing import StandardScaler
 
+from pyspark.ml.clustering import KMeans
+from pyspark.ml.feature import VectorAssembler, StandardScaler # استيراد Scaler الخاص بـ Spark
+from pyspark.sql import DataFrame as SparkDataFrame
+import pandas as pd
+import logging
+
 logger = logging.getLogger(__name__)
 
 DEFAULT_FEATURES = ["ra", "dec", "parallax", "pmra", "pmdec"]
@@ -101,3 +107,57 @@ def plot_cluster_results(
     plt.savefig(output_image, dpi=300, bbox_inches="tight")
     plt.close()
     logger.info(f"Cluster plots saved to {output_image}")
+    
+    
+    
+    
+def run_kmeans_clustering(
+    df_input,
+    features: Iterable[str] = DEFAULT_FEATURES,
+    k: int = 5,
+) -> pd.DataFrame:
+    """
+    Run KMeans clustering on 5D phase-space features using PySpark MLlib with Scaling.
+    """
+
+    # 1. Converting Data to a PySpark DataFrame
+    if isinstance(df_input, pd.DataFrame):
+        from pyspark.sql import SparkSession
+        spark = SparkSession.builder.getOrCreate()
+        sdf = spark.createDataFrame(df_input)
+    else:
+        sdf = df_input
+
+    #2. Handling Missing Values
+    valid_features = [f for f in features if f in sdf.columns]
+    sdf = sdf.dropna(subset=valid_features)
+
+
+    # 3. Combine the columns into a single “features” column
+
+    assembler = VectorAssembler(inputCols=valid_features, outputCol="raw_features")
+    sdf_assembled = assembler.transform(sdf)
+
+
+    # 4. Applying StandardScaler (to standardize scales)
+    scaler = StandardScaler(
+        inputCol="raw_features", 
+        outputCol="scaled_features", 
+        withMean=True, 
+        withStd=True
+    )
+    scaler_model = scaler.fit(sdf_assembled)
+    sdf_scaled = scaler_model.transform(sdf_assembled)
+
+    kmeans = KMeans(featuresCol="scaled_features", k=k, seed=42)
+    model = kmeans.fit(sdf_scaled)
+
+    predictions = model.transform(sdf_scaled)
+    
+    pdf_result = predictions.select(valid_features + ["prediction"]).toPandas()
+    pdf_result = pdf_result.rename(columns={"prediction": "cluster_label"})
+
+    n_clusters = pdf_result["cluster_label"].nunique()
+    logger.info(f"PySpark KMeans (Scaled): {n_clusters} clusters identified (k={k}).")
+
+    return pdf_result

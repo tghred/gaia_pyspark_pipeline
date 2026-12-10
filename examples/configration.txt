@@ -8,13 +8,14 @@ RADIUS_TARGET = 2.5
 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
 # --- Configuration ---
-RA_TARGET = 83.75      # إحداثيات عنقود الجبار (ONC)
+RA_TARGET = 83.75      #Orion (ONC)
 DEC_TARGET = -5.48     
 RADIUS_TARGET = 2.5    
 
 
 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
+# --- Configuration ---
 RA_TARGET = 56.75
 DEC_TARGET = 24.11
-RADIUS_TARGET = 3.0  #pleiades
+RADIUS_TARGET = 2.0  #pleiades
