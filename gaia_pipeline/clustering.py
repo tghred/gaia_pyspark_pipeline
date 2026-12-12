@@ -6,10 +6,10 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 from sklearn.cluster import DBSCAN
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import StandardScaler as SklearnScaler
 
 from pyspark.ml.clustering import KMeans
-from pyspark.ml.feature import VectorAssembler, StandardScaler # استيراد Scaler الخاص بـ Spark
+from pyspark.ml.feature import VectorAssembler, StandardScaler  as SparkScaler
 from pyspark.sql import DataFrame as SparkDataFrame
 import pandas as pd
 import logging
@@ -62,7 +62,7 @@ def run_dbscan_clustering(
         pdf = pdf.dropna(subset=valid).copy()
         X = pdf[valid].values
 
-    scaler = StandardScaler()
+    scaler = SklearnScaler()
     X_scaled = scaler.fit_transform(X)
 
     labels = DBSCAN(eps=eps, min_samples=min_samples).fit_predict(X_scaled)
@@ -128,19 +128,17 @@ def run_kmeans_clustering(
     else:
         sdf = df_input
 
-    #2. Handling Missing Values
+    # 2. Handling Missing Values
     valid_features = [f for f in features if f in sdf.columns]
     sdf = sdf.dropna(subset=valid_features)
 
-
-    # 3. Combine the columns into a single “features” column
-
+    # 3. Combine the columns into a single "features" column
     assembler = VectorAssembler(inputCols=valid_features, outputCol="raw_features")
     sdf_assembled = assembler.transform(sdf)
 
-
     # 4. Applying StandardScaler (to standardize scales)
-    scaler = StandardScaler(
+    # لاحظي استخدام SparkScaler هنا كما اتفقنا سابقاً
+    scaler = SparkScaler( 
         inputCol="raw_features", 
         outputCol="scaled_features", 
         withMean=True, 
@@ -149,12 +147,23 @@ def run_kmeans_clustering(
     scaler_model = scaler.fit(sdf_assembled)
     sdf_scaled = scaler_model.transform(sdf_assembled)
 
+    # 5. KMeans Model
     kmeans = KMeans(featuresCol="scaled_features", k=k, seed=42)
     model = kmeans.fit(sdf_scaled)
 
+    # 6. Predictions
     predictions = model.transform(sdf_scaled)
     
-    pdf_result = predictions.select(valid_features + ["prediction"]).toPandas()
+    
+    columns_to_select = valid_features + ["prediction"]
+    
+    if "bp_rp" in predictions.columns:
+        columns_to_select.append("bp_rp")
+    if "phot_g_mean_mag" in predictions.columns:
+        columns_to_select.append("phot_g_mean_mag")
+
+    pdf_result = predictions.select(columns_to_select).toPandas()
+    
     pdf_result = pdf_result.rename(columns={"prediction": "cluster_label"})
 
     n_clusters = pdf_result["cluster_label"].nunique()
