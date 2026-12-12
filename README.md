@@ -167,12 +167,18 @@ pip install -r requirements.txt
 
 ### 1. Kinematic & Photometric Verification
 
+Comparing distributed clustering algorithms (KMeans vs DBSCAN) on real Gaia DR3 data for the Pleiades cluster. DBSCAN excels at noise rejection, while KMeans partitions the entire dataset.
 
 * **Color-Magnitude Diagram (CMD):** Confirms the identified members form a clear **Main Sequence** evolutionary track.
 * **Visual Validation:** Verified spatial distribution of Pleiades cluster members using Aladin Desktop.
 * **Performance Benchmark:** Measures PySpark data cleaning execution time across different subsample ratios.
+
+#### DBSCAN successfully identified the dense core of the Pleiades cluster (Cluster 0) and treated background stars as noise (-1).
+
 ![Kinematic & Photometric Verification](images_results/pleiades_cluster_plot.png)
 
+#### KMeans partitioned the phase-space into 5 distinct regions. However, it forced background stars into clusters, lacking the noise detection capability of DBSCAN.
+![](examples/pleiades_kmeans_plot.png)
 
 ### 2. PySpark Scalability Benchmark
 
