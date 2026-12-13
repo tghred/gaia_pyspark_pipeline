@@ -16,7 +16,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_FEATURES = ["ra", "dec", "parallax", "pmra", "pmdec"]
+DEFAULT_FEATURES = ["parallax", "pmra", "pmdec", "bp_rp", "phot_g_mean_mag"]
 
 
 def run_dbscan_clustering(
@@ -137,7 +137,6 @@ def run_kmeans_clustering(
     sdf_assembled = assembler.transform(sdf)
 
     # 4. Applying StandardScaler (to standardize scales)
-    # لاحظي استخدام SparkScaler هنا كما اتفقنا سابقاً
     scaler = SparkScaler( 
         inputCol="raw_features", 
         outputCol="scaled_features", 
