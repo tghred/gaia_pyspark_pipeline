@@ -19,14 +19,16 @@ from gaia_pipeline.spark_cleaner import (
 
 logger = logging.getLogger(__name__)
 
-# --- Configuration ---
-RA_TARGET = 130.10       #(Praesepe / NGC 2632)
-DEC_TARGET = 19.67      
-RADIUS_TARGET = 2.5     
+# --- Configuration for Pleiades (M45) ---
+RA_TARGET = 56.75
+DEC_TARGET = 24.12
+RADIUS_TARGET = 1.0 
+LIMIT = 20000            
 
-INPUT_PARQUET = "data/Praesepe_chunks.parquet"
+
+INPUT_PARQUET = "examples/Pleiades_chunks.parquet"
 PERFORMANCE_PLOT = "pyspark_performance.png"
-CLUSTER_PLOT = "Praesepe_clusters.png"
+CLUSTER_PLOT = "Pleiades_clusters.png"
 
 
 def main() -> int:

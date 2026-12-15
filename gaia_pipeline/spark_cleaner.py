@@ -75,7 +75,11 @@ def measure_scaling(df_spark, fractions=(0.2, 0.4, 0.6, 0.8, 1.0), seed: int = 4
         _ = (
             sample_df
             .dropna(subset=REQUIRED_COLUMNS)
-            .filter((col("parallax") > 0) & (col("phot_g_mean_mag") > 0))
+            .filter(
+    (col("parallax") > 0) &
+    (col("parallax_error") > 0) &
+    (col("parallax") / col("parallax_error") >= 5)  
+)
             .count()
         )
         elapsed = time.perf_counter() - start

@@ -60,16 +60,17 @@ def fetch_cluster_data(
         logger.info(f"Fetching chunk: {min_mag} <= G <= {max_mag}")
 
         adql_query = f"""
-            SELECT TOP {limit} source_id, ra, dec, parallax,
-                   pmra, pmdec, bp_rp, phot_g_mean_mag
-            FROM gaiadr3.gaia_source
-            WHERE CONTAINS(
-                POINT('ICRS', gaiadr3.gaia_source.ra, gaiadr3.gaia_source.dec),
-                CIRCLE('ICRS', {ra}, {dec}, {radius})
-            ) = 1
-              AND phot_g_mean_mag BETWEEN {min_mag} AND {max_mag}
-        """
-
+           SELECT TOP {limit} source_id, ra, dec, parallax, parallax_error,
+       pmra, pmdec, bp_rp, phot_g_mean_mag
+FROM gaiadr3.gaia_source
+WHERE CONTAINS(
+    POINT('ICRS', gaiadr3.gaia_source.ra, gaiadr3.gaia_source.dec),
+    CIRCLE('ICRS', {ra}, {dec}, {radius})
+) = 1
+  AND phot_g_mean_mag BETWEEN {min_mag} AND {max_mag}
+  AND parallax IS NOT NULL
+  AND parallax_error IS NOT NULL
+  """
         delay = initial_delay
         for attempt in range(retries):
             try:

@@ -22,8 +22,8 @@ DEFAULT_FEATURES = ["parallax", "pmra", "pmdec", "bp_rp", "phot_g_mean_mag"]
 def run_dbscan_clustering(
     df_input,
     features: Iterable[str] = DEFAULT_FEATURES,
-    eps: float = 0.5,
-    min_samples: int = 15,
+    eps: float = 0.25,
+    min_samples: int = 20,
 ) -> pd.DataFrame:
     """
     Run DBSCAN clustering on 5D phase-space features.
@@ -153,16 +153,21 @@ def run_kmeans_clustering(
     # 6. Predictions
     predictions = model.transform(sdf_scaled)
     
-    
+    # 7. Select only the required columns (without duplication)
+    # valid_features already includes bp_rp and phot_g_mean_mag if they are part of the features.
     columns_to_select = valid_features + ["prediction"]
     
-    if "bp_rp" in predictions.columns:
-        columns_to_select.append("bp_rp")
-    if "phot_g_mean_mag" in predictions.columns:
-        columns_to_select.append("phot_g_mean_mag")
-
-    pdf_result = predictions.select(columns_to_select).toPandas()
+    # Remove any potential duplicates (safety net)
+    columns_to_select = list(dict.fromkeys(columns_to_select))
     
+    # If bp_rp or phot_g_mean_mag are NOT in valid_features, add them for plotting
+    if "bp_rp" in predictions.columns and "bp_rp" not in columns_to_select:
+        columns_to_select.append("bp_rp")
+    if "phot_g_mean_mag" in predictions.columns and "phot_g_mean_mag" not in columns_to_select:
+        columns_to_select.append("phot_g_mean_mag")
+    
+    # 8. Convert to Pandas and rename column
+    pdf_result = predictions.select(columns_to_select).toPandas()
     pdf_result = pdf_result.rename(columns={"prediction": "cluster_label"})
 
     n_clusters = pdf_result["cluster_label"].nunique()
