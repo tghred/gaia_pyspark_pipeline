@@ -107,15 +107,13 @@ gaia_pyspark_pipeline/
 └── CONTRIBUTING.md           # Contributing to gaia_pyspark_pipeline
 ```
 
->>>>>>> a7f5c2ae0adf702041b7198654803cd151ff2efb
----
 ```
 ## 🚀 Quick Start & Installation
 
 ### 1. Clone the Repository
 
 ```bash
-git clone [https://github.com/YOUR_USERNAME/gaia_pyspark_pipeline.git](https://github.com/YOUR_USERNAME/gaia_pyspark_pipeline.git)
+git clone [https://github.com/tghred/gaia_pyspark_pipeline.git](https://github.com/tghred/gaia_pyspark_pipeline.git)
 cd gaia_pyspark_pipeline
 
 ```

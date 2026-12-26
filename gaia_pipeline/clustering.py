@@ -153,9 +153,8 @@ def run_kmeans_clustering(
     # 6. Predictions
     predictions = model.transform(sdf_scaled)
     
-    # 7. Select only the required columns (without duplication)
-    # valid_features already includes bp_rp and phot_g_mean_mag if they are part of the features.
-    columns_to_select = valid_features + ["prediction"]
+    # 7. Build the column list (no duplicates)
+    columns_to_select = ["source_id"] + valid_features + ["prediction"]
     
     # Remove any potential duplicates (safety net)
     columns_to_select = list(dict.fromkeys(columns_to_select))
