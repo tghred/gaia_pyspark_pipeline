@@ -29,7 +29,7 @@ If you use `gaia_pyspark_pipeline` in your research, please cite this release:
   url          = {[https://doi.org/10.5281/zenodo.23212068](https://doi.org/10.5281/zenodo.23212068)}
 }
 ```
-## 📌 Features
+##  Features
 
 - **Automated ADQL Retrieval:** Queries Gaia DR3 archive via `astroquery` for target sky coordinates and radii.
 - **Scalable Data Cleaning:** Utilizes **PySpark** for distributed data filtering, quality control, and handling missing stellar entries.
@@ -39,7 +39,7 @@ If you use `gaia_pyspark_pipeline` in your research, please cite this release:
 
 ---
 
-## 🛠️ Tech Stack & Dependencies
+##  Tech Stack & Dependencies
 
 - **Language:** Python 3.10+
 - **Big Data Processing:** Apache Spark / PySpark
@@ -50,65 +50,47 @@ If you use `gaia_pyspark_pipeline` in your research, please cite this release:
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```text
+/
+
+
 gaia_pyspark_pipeline/
-<<<<<<< HEAD
 ├── src/
 │   └── gaia_pipeline/
-│       ├── __init__.py          # ← الملف الذي تراجعينه
+│       ├── __init__.py
 │       ├── fetch_data.py
 │       ├── spark_cleaner.py
 │       ├── clustering.py
-│       └── version.py           # (اختياري) لتخزين __version__ فقط
+│       └── version.py
 ├── tests/
 │   ├── __init__.py
 │   ├── test_fetch_data.py
 │   ├── test_spark_cleaner.py
 │   └── test_clustering.py
 ├── examples/
-│   └── pleiades_analysis.ipynb
+│   ├── demo.ipynb              # من نسختكِ
+│   └── run_pipeline.py         # من نسختكِ
 ├── docs/
-│   └── ...
-├── pyproject.toml               # ← هنا تُعرّف الحزمة والنسخة
+│   └── index.md
+├── pyproject.toml              # من HEAD
+├── requirements.txt            # من نسختكِ (أو من pyproject)
 ├── README.md
 ├── LICENSE
 ├── CONTRIBUTING.md
 ├── CODE_OF_CONDUCT.md
 ├── paper.md
 ├── paper.bib
+├── .gitattributes
 └── .github/
     └── workflows/
         └── ci.yml
-=======
-├── examples/
-│   └── run_pipeline.py       # Main execution entry point
-|   └── demo.ipynb      #demonstrates the end-to-end workflow of gaia_pyspark_pipeline 
-
-├── gaia_pipeline/
-│   ├── __init__.py
-│   ├── clustering.py         # DBSCAN ML model & astrophysical plots (VPD, CMD)
-│   ├── fetch_data.py         # Queries Gaia DR3 database using ADQL
-│   ├── raw_gaia_data.parquet # Raw cached Gaia dataset
-│   └── spark_cleaner.py      # PySpark pipeline for data cleaning & benchmarking
-├── tests/
-│   └── test_pipeline.py      # Unit tests for pipeline components
-
-├── docs/                 # Documentation files
-│   └── index.md
-
-├── .gitattributes
-├── LICENSE                   # Project license
-├── paper.bib                 # Bibliography for academic paper
-├── paper.md                  # JOSS paper manuscript
-├── README.md                 # Project documentation
-└── requirements.txt          # Project dependencies
-└── CONTRIBUTING.md           # Contributing to gaia_pyspark_pipeline
+        
 ```
 
 ```
-## 🚀 Quick Start & Installation
+## üöÄ Quick Start & Installation
 
 ### 1. Clone the Repository
 
@@ -161,7 +143,7 @@ If you prefer running it locally, ensure you have the following installed:
 pip install -r requirements.txt
 
 
-## 📊 Scientific & Performance Visualizations
+##  Scientific & Performance Visualizations
 
 ### 1. Kinematic & Photometric Verification
 
@@ -180,7 +162,7 @@ Comparing distributed clustering algorithms (KMeans vs DBSCAN) on real Gaia DR3 
 
 ### 2. PySpark Scalability Benchmark
 
-## 📊 Performance Benchmark
+##  Performance Benchmark
 
 Measures PySpark data cleaning execution time across different subsample ratios:
 
@@ -195,7 +177,7 @@ Here is the processed Pleiades cluster dataset visualized over the real sky back
 ---
 ### Results
 
-We applied two clustering algorithms to Gaia DR3 astrometric and photometric data for the Pleiades open cluster (Melotte_22), using the same feature space (pmra, pmdec, parallax, bp_rp, phot_g_mean_mag) and the same quality filters (parallax SNR � 5). The detected members were validated against the Hunt & Reffert (2023) catalog, restricted to reference members present in our filtered dataset (461 stars).
+We applied two clustering algorithms to Gaia DR3 astrometric and photometric data for the Pleiades open cluster (Melotte_22), using the same feature space (pmra, pmdec, parallax, bp_rp, phot_g_mean_mag) and the same quality filters (parallax SNR ≥ 5). The detected members were validated against the Hunt & Reffert (2023) catalog, restricted to reference members present in our filtered dataset (461 stars).
 
 **DBSCAN (scikit-learn, eps=0.25, min_samples=20)** isolated the kinematic core of the Pleiades as Cluster 1 (167 stars), with median motion (pmra, pmdec) = (19.76, -45.25) mas/yr and parallax = 7.37 mas, matching the known cluster signature. Against the reference catalog, DBSCAN achieved **Precision = 1.0000**, **Recall = 0.3623**, and **F1 = 0.5318** (TP = 167, FP = 0, FN = 294). The zero false-positive rate confirms that every detected member is a genuine Pleiades star, while the low recall indicates that DBSCAN recovers only the dense core and rejects the extended halo as noise.
 
@@ -203,7 +185,7 @@ We applied two clustering algorithms to Gaia DR3 astrometric and photometric dat
 
 The comparison reveals a fundamental trade-off between the two paradigms: DBSCAN is conservative (high precision, low recall), isolating only the cluster core, whereas KMeans is inclusive (high recall, lower precision), absorbing background contamination. Neither algorithm is universally superior; the choice depends on whether the scientific goal is purity (DBSCAN) or completeness (KMeans). These results motivate the next step: quantifying how measurement uncertainty affects membership stability through a Monte Carlo DBSCAN approach. 
 
-## 📖 Documentation
+## Documentation
 Detailed documentation for each component of the pipeline is available in the [docs/](docs/) directory:
 * [Fetch Data](docs/fetch_data.md) - Queries Gaia DR3 using ADQL.
 * [Spark Cleaner](docs/spark_cleaner.md) - PySpark data cleaning pipeline.
@@ -211,7 +193,7 @@ Detailed documentation for each component of the pipeline is available in the [d
 * [Demo Workflow](docs/demo.md) - End-to-end execution guide.
 
   
-## 📝 License
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](https://github.com/tghred/gaia_pyspark_pipeline/blob/main/LICENSE) file for details.
 ```
