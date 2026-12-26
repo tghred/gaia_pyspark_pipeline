@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 # --- Configuration for Pleiades (M45) ---
 RA_TARGET = 56.75
 DEC_TARGET = 24.12
-RADIUS_TARGET = 1.0 
+RADIUS_TARGET = 0.5 
 LIMIT = 20000            
 
 
