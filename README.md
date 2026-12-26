@@ -193,6 +193,15 @@ Here is the processed Pleiades cluster dataset visualized over the real sky back
 ![Pleiades Cluster Aladin Visualization](images_results/aladin_pleiades.png)
 
 ---
+### Results
+
+We applied two clustering algorithms to Gaia DR3 astrometric and photometric data for the Pleiades open cluster (Melotte_22), using the same feature space (pmra, pmdec, parallax, bp_rp, phot_g_mean_mag) and the same quality filters (parallax SNR ³ 5). The detected members were validated against the Hunt & Reffert (2023) catalog, restricted to reference members present in our filtered dataset (461 stars).
+
+**DBSCAN (scikit-learn, eps=0.25, min_samples=20)** isolated the kinematic core of the Pleiades as Cluster 1 (167 stars), with median motion (pmra, pmdec) = (19.76, -45.25) mas/yr and parallax = 7.37 mas, matching the known cluster signature. Against the reference catalog, DBSCAN achieved **Precision = 1.0000**, **Recall = 0.3623**, and **F1 = 0.5318** (TP = 167, FP = 0, FN = 294). The zero false-positive rate confirms that every detected member is a genuine Pleiades star, while the low recall indicates that DBSCAN recovers only the dense core and rejects the extended halo as noise.
+
+**KMeans (PySpark MLlib, k=5)** partitioned the data into five clusters. The cluster closest to the Pleiades motion was Cluster 3 (median pmra = 19.84, pmdec = -45.35, parallax = 7.35), containing 574 stars. Against the same reference sample, KMeans achieved **Precision = 0.8031**, **Recall = 1.0000**, and **F1 = 0.8908** (TP = 461, FP = 113, FN = 0). KMeans recovers all reference members because it assigns every star to a cluster and has no noise concept, but this comes at the cost of 113 false positives (background stars with similar kinematics).
+
+The comparison reveals a fundamental trade-off between the two paradigms: DBSCAN is conservative (high precision, low recall), isolating only the cluster core, whereas KMeans is inclusive (high recall, lower precision), absorbing background contamination. Neither algorithm is universally superior; the choice depends on whether the scientific goal is purity (DBSCAN) or completeness (KMeans). These results motivate the next step: quantifying how measurement uncertainty affects membership stability through a Monte Carlo DBSCAN approach. 
 
 ## ðŸ“– Documentation
 Detailed documentation for each component of the pipeline is available in the [docs/](docs/) directory:
