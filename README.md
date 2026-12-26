@@ -53,8 +53,6 @@ If you use `gaia_pyspark_pipeline` in your research, please cite this release:
 ## Repository Structure
 
 ```text
-/
-
 
 gaia_pyspark_pipeline/
 ├── src/
