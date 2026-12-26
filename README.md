@@ -68,16 +68,14 @@ gaia_pyspark_pipeline/
 │   ├── test_spark_cleaner.py
 │   └── test_clustering.py
 ├── examples/
-│   ├── demo.ipynb              # من نسختكِ
-│   └── run_pipeline.py         # من نسختكِ
+│   ├── demo.ipynb             
+│   └── run_pipeline.py        
 ├── docs/
-│   └── index.md
-├── pyproject.toml              # من HEAD
-├── requirements.txt            # من نسختكِ (أو من pyproject)
+│   └── index.md             
+├── requirements.txt            
 ├── README.md
 ├── LICENSE
 ├── CONTRIBUTING.md
-├── CODE_OF_CONDUCT.md
 ├── paper.md
 ├── paper.bib
 ├── .gitattributes
