@@ -1,5 +1,5 @@
 ---
-title: 'gaia_pyspark_pipeline: A Scalable PySpark and DBSCAN Pipeline for Gaia DR3 Stellar Cluster Analytics'
+title: 'gaia_pyspark_pipeline: A Reproducible PySpark and DBSCAN Pipeline for Gaia DR3 Open Cluster Analysis'
 tags:
   - Python
   - Astronomy
@@ -7,52 +7,55 @@ tags:
   - PySpark
   - DBSCAN
   - Big Data
-  - Stellar Clusters
+  - Open Clusters
 authors:
   - name: Taghred Salah Ashry
     orcid: 0009-0006-0161-2043
     affiliation: 1
 affiliations:
- - name: Independent Researcher / Data Engineer, Egypt
-   index: 1
+  - name: Independent Researcher / Data Scientist, Egypt
+    index: 1
 date: 30 September 2026
 bibliography: paper.bib
 ---
 
 # Summary
 
-`gaia_pyspark_pipeline` is a Python software package that combines the benefits of PySpark parallel processing to efficiently analyze Gaia DR3 big data, while utilizing machine learning libraries from Scikit-Learn and the DBSCAN algorithm to identify and analyze stellar clusters (such as Orion and the Pleiades). Benchmarking results demonstrate high scalability and efficiency across massive astronomical datasets.
-The pipeline is designed as a framework for 5D phase-space cluster detection. While the Pleiades open cluster is presented as a benchmark dataset for validation and reproducibility, the software seamlessly scales to any galactic coordinates and stellar clusters.
+`gaia_pyspark_pipeline` is a Python package for reproducible analysis of Gaia DR3 open clusters. It combines PySpark for distributed data cleaning and benchmarking with scikit-learn's DBSCAN for density-based clustering of stars in 5D phase space. The pipeline is designed as a framework for cluster detection and membership analysis; the Pleiades (Melotte_22) is used as a benchmark case study, while the software generalizes to any sky region and cluster.
 
 # Statement of Need
-The Gaia DR3 archive contains high-precision astrometric and photometric parameters for over 1.8 billion celestial sources. If a researcher wants to work on a massive dataset, it will consume heavy RAM resources for data processing and filtering. There is a clear lack of tools that allow researchers to leverage data engineering and parallel processing techniques via PySpark, which offer power and speed in handling big data—unlike traditional tools such as Pandas, which become very slow and lack the ability to scale with the volume of data. Despite the availability of distributed computing power, there remains a gap for ready and open-source tools that seamlessly integrate automated data retrieval (AstroQuery), highly efficient distributed processing, and the application of spatial clustering algorithms (DBSCAN) for analyzing massive stellar fields and clusters (such as Orion and the Pleiades).Therefore, gaia\_pyspark\_pipeline was introduced as a reliable engineering solution that provides integrated distributed processing, reduces execution time, and ensures reproducible results and scalability testing, making it easier for researchers to handle Gaia’s massive datasets without the complexity of the underlying infrastructure.The Pipeline represents a PySpark distributed processing framework for astronomical data, and the Pleiades star cluster was selected as a case study and performance benchmark.
 
-
- # Draft Physics Section - [Under Review]
- 
+Gaia DR3 provides astrometric and photometric measurements for over 1.8 billion sources. Processing such volumes with single-node tools (e.g., pandas) becomes slow and memory-bound. Although distributed computing is available, there is a lack of open-source, reproducible tools that integrate (1) automated data retrieval via `astroquery`, (2) distributed cleaning and benchmarking with PySpark, and (3) density-based clustering (DBSCAN) for cluster membership analysis. `gaia_pyspark_pipeline` fills this gap by providing an integrated, reproducible workflow with scalability benchmarks and publication-ready diagnostics (VPD, CMD).
 
 # Pipeline Architecture & Core Modules
 
-The software architecture is divided into three modular components:
+The software is organized into three modular components:
 
-1. **Astrometric Querying (`fetch_data.py`):** Interfaces with the Gaia Archive via `astroquery.gaia` using Astronomical Data Query Language (ADQL) [@astropy]. It extracts sky coordinates ($\alpha$, $\delta$), proper motion components ($\mu_{\alpha}^*$, $\mu_{\delta}$), parallax ($\varpi$), and $G$, $BP$, $RP$ photometric magnitudes.
-2. **Distributed Data Cleaning (`spark_cleaner.py`):** Initializes a PySpark environment to clean raw Parquet files in memory. It filters out unphysical negative parallaxes, missing values, and corrupted photometric records. It includes an automated benchmarking sub-module (`benchmark_pyspark_performance`) that measures cleaning time scalability across subsampled fractions.
-3. **Kinematic Clustering & Validation (`clustering.py`):** Executes DBSCAN clustering [@dbscan; @scikit-learn] on the proper motion vector space ($\mu_{\alpha}^*$, $\mu_{\delta}$) to separate candidate cluster members from field noise. It automatically generates publication-ready Vector Point Diagrams (VPD) and Color-Magnitude Diagrams (CMD) for physical validation.
+1. **Astrometric Querying (`fetch_data.py`):** Interfaces with the Gaia Archive via `astroquery.gaia` using ADQL [@astropy]. It retrieves sky coordinates (ra, dec), proper motions (pmra, pmdec), parallax, and G, BP, RP photometry, with quality filters (e.g., parallax SNR ≥ 5).
+2. **Distributed Data Cleaning (`spark_cleaner.py`):** Initializes a PySpark session to clean raw Parquet data. It removes unphysical negative parallaxes, missing values, and corrupted photometric records. It includes a benchmarking submodule (`benchmark_pyspark_performance`) that measures cleaning-time scaling across subsampled fractions (20%–100%).
+3. **Kinematic Clustering & Validation (`clustering.py`):** Runs DBSCAN [@dbscan; @scikit-learn] on the 5D feature space (ra, dec, parallax, pmra, pmdec) to separate cluster members from field stars. It generates Vector Point Diagrams (VPD) and Color-Magnitude Diagrams (CMD) for astrophysical validation.
 
 ![Pleiades Color-Magnitude Diagram](examples/pleiades_cluster_plot.png)
 
-
 # Demonstration & Scientific Verification
 
-To validate the pipeline's accuracy and performance, `gaia_pyspark_pipeline` was applied to a $1.0^\circ$ cone search centered on the Pleiades open cluster (M45: $\alpha = 56.75^\circ$, $\delta = 24.12^\circ$). 
+The pipeline was applied to a 1.0° cone search centered on the Pleiades (M45: RA = 56.75°, Dec = 24.12°). As shown in the figure, DBSCAN isolated the Pleiades kinematic core (Cluster 1; median pmra ≈ 19.8 mas/yr, pmdec ≈ −45.3 mas/yr, parallax ≈ 7.4 mas), while background stars were classified as noise or a separate cluster. The CMD confirms that the clustered stars follow the expected Main Sequence.
 
-As shown in \autoref{fig:cluster}, the pipeline successfully isolated the Pleiades cluster members around ($\mu_{\alpha}^* \approx 20$, $\mu_{\delta} \approx -45 \text{ mas/yr}$). The resulting Color-Magnitude Diagram confirms that the clustered stars strictly adhere to the theoretical Main Sequence evolutionary track, demonstrating both kinematic and astrophysical consistency. Performance benchmarks confirmed sub-second execution ($<0.25\text{ seconds}$) for all PySpark transformation steps.
+Validation against the Hunt & Reffert (2023) catalog [@hunt2023] (same-sample, 461 reference members present in the filtered data) yielded:
+
+- **DBSCAN:** Precision = 1.00, Recall = 0.36, F1 = 0.53 (TP = 167, FP = 0, FN = 294).
+- **KMeans (PySpark, k = 5):** Precision = 0.80, Recall = 1.00, F1 = 0.89 (TP = 461, FP = 113, FN = 0).
+
+The comparison illustrates the trade-off between density-based (conservative, high precision) and centroid-based (inclusive, high recall) clustering. PySpark cleaning benchmarks confirmed sub-second execution for the Pleiades dataset across all scaling fractions.
 
 # Acknowledgements
 
-We acknowledge the use of data from the European Space Agency (ESA) mission Gaia, processed by the Gaia Data Processing and Analysis Consortium (DPAC).
-
+This work uses data from the European Space Agency (ESA) mission Gaia, processed by the Gaia Data Processing and Analysis Consortium (DPAC). Data retrieval used `astroquery`; distributed processing used PySpark; clustering used scikit-learn.
 
 # References
 
-Data extraction was automated using `astroquery` ([astropy/astroquery](https://astroquery.readthedocs.io/en/latest/)). Data cleaning and scalability benchmarking were performed via distributed computing using `PySpark` ([Apache Spark Paper](https://dl.acm.org/doi/fullHtml/10.1145/2934664)). Kinematic clustering was executed using the DBSCAN algorithm ([Original DBSCAN Paper](https://dl.acm.org/doi/10.5555/3001460.3001507)) via `scikit-learn`.
+- Astropy Collaboration et al. (2022). *The Astropy Project: Sustaining and Growing a Community-oriented Open-source Project*. ApJ, 935, 167.
+- Ester, M., Kriegel, H.-P., Sander, J., & Xu, X. (1996). *A density-based algorithm for discovering clusters in large spatial databases with noise*. KDD-96.
+- Hunt, E. L., & Reffert, S. (2023). *Improving the open cluster census. II. An all-sky cluster catalogue with Gaia DR3*. A&A, 673, A114.
+- Pedregosa, F. et al. (2011). *Scikit-learn: Machine Learning in Python*. JMLR, 12, 2825–2830.
+- Zaharia, M. et al. (2016). *Apache Spark: A Unified Engine for Big Data Processing*. Communications of the ACM, 59(11), 56–65.
